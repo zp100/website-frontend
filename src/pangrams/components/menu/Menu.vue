@@ -5,6 +5,7 @@ import { inject, ref } from 'vue'
 import GenericButton from '../GenericButton.vue'
 import Rules from './Rules.vue'
 import Puzzle from './Puzzle.vue'
+import SettingsOption from './SettingsOption.vue'
 
 const emit = defineEmits<{
     close: []
@@ -94,7 +95,19 @@ async function create_puzzle(): Promise<void> {
             </template>
 
             <template v-if="tab === 'settings'">
-                <p>Settings (WIP)</p>
+                <h3>Hint Options</h3>
+
+                <SettingsOption option="words_total">Show total words</SettingsOption>
+                <br />
+
+                <SettingsOption option="score_total">Show total score</SettingsOption>
+                <br />
+                
+                <SettingsOption option="missing_words">Show missing words</SettingsOption>
+                <br />
+                
+                <SettingsOption option="letter_counts">Show letter counts</SettingsOption>
+                <br />
             </template>
         </div>
     </div>

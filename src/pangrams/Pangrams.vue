@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { computed, onMounted, provide, ref } from 'vue'
+import { onMounted, provide, ref } from 'vue'
 import GenericButton from './components/GenericButton.vue'
 import Menu from './components/menu/Menu.vue'
 import PuzzleInterface from './components/puzzle/PuzzleInterface.vue'
