@@ -2,11 +2,11 @@
     <h3>How to Play</h3>
     <p>
         Use the row of tiles to create words.
-        Tiles can be used multiple times in the same word.
+        Tiles can be used multiple times in the same word.<sup>1</sup>
     </p>
     <p>Requirements for each word:</p>
     <ul>
-        <li>Must include the <span class="key">key tile</span>.</li>
+        <li>Must include the <span class="key">key tile</span>.<sup>1</sup></li>
         <li>Must be at least 2 letters long.</li>
         <li>Cannot use letters that aren't shown in the row.</li>
         <li>Cannot be a contraction or a hyphenated word, such as <span class="answer">ISN'T</span> or <span class="answer">YO-YO</span>.</li>
@@ -67,9 +67,13 @@
     <h3>Tile Counts</h3>
     <p>
         Below each tile in the row is a counter, which displays the total number of times that the tile is used for the whole puzzle.
-        This includes duplicates: if a tile is used twice in the same word, it's counted twice.
+        This includes duplicates: if a tile is used twice in the same word, it's counted twice.<sup>1</sup>
     </p>
     <p>As words are found, their letters are subtracted from the tile counts, so the current numbers shown are the remaining uses for each tile.</p>
+
+    <hr />
+
+    <p><sup>1</sup>Only applies to the "Classic" game mode.</p>
 </template>
 
 
