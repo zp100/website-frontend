@@ -15,7 +15,21 @@ const size = ref('medium')
 
 async function create_puzzle(): Promise<void> {
     emit('close_menu')
-    await puzzles.create_puzzle()
+
+    const tile_count = {
+        'random-5': 5,
+        'random-7': 7,
+        'random-9': 9,
+    }[tiles.value]
+
+    const word_count = {
+        'small': 30,
+        'medium': 50,
+        'large': 80,
+        'x-large': 120,
+    }[size.value]
+
+    await puzzles.create_puzzle(tile_count, word_count)
 }
 </script>
 
@@ -26,7 +40,7 @@ async function create_puzzle(): Promise<void> {
     <RadioGroup
         :options="[
             { value: 'classic', label: 'Classic' },
-            { value: 'scramble', label: 'Scramble' },
+            { value: 'scramble', label: 'Scramble', is_disabled: true },
         ]"
         v-model="game_mode"
     />
@@ -43,7 +57,7 @@ async function create_puzzle(): Promise<void> {
             { value: 'random-5', label: 'Random 5' },
             { value: 'random-7', label: 'Random 7' },
             { value: 'random-9', label: 'Random 9' },
-            { value: 'custom', label: 'Custom' },
+            { value: 'custom', label: 'Custom', is_disabled: true },
         ]"
         v-model="tiles"
     />
@@ -59,7 +73,7 @@ async function create_puzzle(): Promise<void> {
             { value: 'small', label: 'Small (up to 30 words)' },
             { value: 'medium', label: 'Medium (up to 50 words)' },
             { value: 'large', label: 'Large (up to 80 words)' },
-            { value: 'xlarge', label: 'Extra large (up to 120 words)' },
+            { value: 'x-large', label: 'Extra large (up to 120 words)' },
         ]"
         v-model="size"
     />
