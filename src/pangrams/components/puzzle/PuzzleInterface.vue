@@ -24,6 +24,7 @@ const tiles = ref<Array<{ letter: string; count: number; is_locked: boolean }>>(
 )
 
 const answer_words_sorted = computed(() => current_puzzle.value.answer_word_list.toSorted())
+const score = computed(() => current_puzzle.value.found_words.reduce((score, word) => score + get_score(word), 0))
 const total_score = computed(() => current_puzzle.value.answer_word_list.reduce((score, word) => score + get_score(word), 0))
 onMounted(() => {
     window.addEventListener('keydown', key_handler)
@@ -115,7 +116,7 @@ const popup_messages = ref<string[][]>([])
 function show_stats(): void {
     popup(
         `${current_puzzle.value.answer_word_list.length - current_puzzle.value.found_words.length} word(s) remaining`,
-        `${total_score.value - current_puzzle.value.score} score remaining`,
+        `${total_score.value - score.value} score remaining`,
     )
 }
 
@@ -196,17 +197,15 @@ function submit_guess(): void {
         return
     }
 
-    const word_score = get_score(last_guess.value)
     const updated_puzzle = { ...current_puzzle.value }
     updated_puzzle.found_words.push(last_guess.value)
-    updated_puzzle.score += word_score
     const new_my_puzzle_list = puzzles.my_puzzle_list.value.toSpliced(puzzles.current_puzzle_num.value, 1, updated_puzzle)
     puzzles.set_my_puzzle_list(new_my_puzzle_list)
 
     if (current_puzzle.value.found_words.length === current_puzzle.value.answer_word_list.length) {
         popup('All words found!')
     } else {
-        popup(last_guess.value.toLocaleUpperCase(), `+${word_score}`)
+        popup(last_guess.value.toLocaleUpperCase(), `+${get_score(last_guess.value)}`)
     }
 
     set_tile_counts()
@@ -224,7 +223,7 @@ function popup(...text: string[]): void {
         <Stats @click="show_stats()"
             :words="current_puzzle.found_words.length"
             :words_total="current_puzzle.answer_word_list.length"
-            :score="current_puzzle.score"
+            :score="score"
             :score_total="total_score"
         />
 

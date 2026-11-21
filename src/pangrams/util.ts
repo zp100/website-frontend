@@ -5,7 +5,6 @@ export type Puzzle = {
     key_letter: string
     answer_word_list: string[]
     found_words: string[]
-    score: number
 }
 
 let timeout_id: number
