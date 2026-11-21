@@ -19,13 +19,11 @@ const show_menu = ref(false)
 type WordListResponse = {
     min_len: number
     word_list: string[]
-    puzzle_list: string[]
 }
 const word_list_response = ref<WordListResponse>({
     // Dummy values, will get overwritten.
     min_len: 0,
     word_list: [],
-    puzzle_list: [],
 })
 async function setup(): Promise<void> {
     const local_word_list_response = window.localStorage.getItem('word_list_response')
@@ -59,24 +57,39 @@ const current_puzzle_num = ref(0)
 function set_current_puzzle_num(num: number): void {
     current_puzzle_num.value = num;
 }
-async function create_puzzle(): Promise<void> {
+async function create_puzzle(tile_count = 7, word_count = 50): Promise<void> {
     is_loaded.value = false
+
+    const valid_puzzles: Set<string> = new Set()
+    word_list_response.value.word_list.forEach((word) => {
+        if (word.endsWith('ed') || word.endsWith('ing') || word.endsWith('s')) {
+            return
+        }
+
+        const letters = new Set(word.split(''))
+        if (letters.size === tile_count) {
+            const puzzle = Array.from(letters)
+            puzzle.sort()
+            valid_puzzles.add(puzzle.join(''))
+        }
+    })
+    const puzzle_list = Array.from(valid_puzzles)
+
     while (true) {
         await sleep(0)
 
-        const try_letters = sample(word_list_response.value.puzzle_list).split('')
+        const try_letters = sample(puzzle_list).split('')
         const try_key_letter = sample(try_letters)
         const try_answer_word_list = word_list_response.value.word_list.filter(
             (word) => is_valid(word, try_letters, try_key_letter)
         )
 
-        if (try_answer_word_list.length >= 25 && try_answer_word_list.length <= 50) {
+        if (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count) {
             const new_puzzle = {
                 letters: try_letters,
                 key_letter: try_key_letter,
                 answer_word_list: try_answer_word_list,
                 found_words: [],
-                score: 0,
             }
             set_my_puzzle_list(my_puzzle_list.value.concat(new_puzzle))
             set_current_puzzle_num(my_puzzle_list.value.length - 1)

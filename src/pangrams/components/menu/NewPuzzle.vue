@@ -30,6 +30,12 @@ async function create_puzzle(): Promise<void> {
         ]"
         v-model="game_mode"
     />
+    <template v-if="game_mode === 'classic'">
+        <p>Create words using the key tile.</p>
+    </template>
+    <template v-if="game_mode === 'scramble'">
+        <p>Tiles can only be used once per word.</p>
+    </template>
 
     <h3>Tiles</h3>
     <RadioGroup
@@ -41,10 +47,10 @@ async function create_puzzle(): Promise<void> {
         ]"
         v-model="tiles"
     />
-    <template v-if="true">
+    <template v-if="tiles === 'custom'">
+        <br />
         <label for="custom-letters">Custom letters: </label>
         <input type="text" id="custom-letters" name="custom-letters" maxlength="12" />
-        <br />
     </template>
 
     <h3>Puzzle Size</h3>
