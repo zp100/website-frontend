@@ -83,7 +83,7 @@ function select_action(action: Action): void {
     max-height: calc(100% - 50px);
     color: var(--off-white);
     background-color: var(--off-black);
-    outline: 1px solid var(--off-white);
+    border: 1px solid var(--off-white);
     border-radius: var(--roundness);
 }
 
