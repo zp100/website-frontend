@@ -3,8 +3,9 @@ import { puzzles_key } from '@/pangrams/util.ts'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { inject, ref } from 'vue'
 import GenericButton from '../GenericButton.vue'
-import Rules from './Rules.vue'
+import NewPuzzle from './NewPuzzle.vue'
 import Puzzle from './Puzzle.vue'
+import Rules from './Rules.vue'
 import SettingsOption from './SettingsOption.vue'
 
 const emit = defineEmits<{
@@ -13,11 +14,6 @@ const emit = defineEmits<{
 const puzzles = inject(puzzles_key)!
 
 const tab = ref<'puzzles' | 'new' | 'rules' | 'settings'>('puzzles')
-
-async function create_puzzle(): Promise<void> {
-    emit('close')
-    await puzzles.create_puzzle()
-}
 </script>
 
 
@@ -79,15 +75,7 @@ async function create_puzzle(): Promise<void> {
             </template>
 
             <template v-if="tab === 'new'">
-                <p>New (WIP)</p>
-
-                <GenericButton
-                    title="Create"
-                    class="menu-button"
-                    @click="create_puzzle()"
-                >
-                    Create
-                </GenericButton>
+                <NewPuzzle @close_menu="emit('close')" />
             </template>
 
             <template v-if="tab === 'rules'">

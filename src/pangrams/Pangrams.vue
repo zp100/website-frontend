@@ -210,5 +210,9 @@ function is_valid(word: string, letters: string[], key_letter: string): boolean 
 .menu-button {
     padding: 5px 10px;
     font-size: medium;
+
+    &.full {
+        width: 100%;
+    }
 }
 </style>

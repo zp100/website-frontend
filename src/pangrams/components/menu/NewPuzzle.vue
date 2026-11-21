@@ -1,0 +1,75 @@
+<script setup lang="ts">
+import { puzzles_key } from '@/pangrams/util'
+import { inject, ref } from 'vue'
+import GenericButton from '../GenericButton.vue'
+import RadioGroup from './RadioGroup.vue'
+
+const emit = defineEmits<{
+    close_menu: []
+}>()
+const puzzles = inject(puzzles_key)!
+
+const game_mode = ref('classic')
+const tiles = ref('random-7')
+const size = ref('medium')
+
+async function create_puzzle(): Promise<void> {
+    emit('close_menu')
+    await puzzles.create_puzzle()
+}
+</script>
+
+
+
+<template>
+    <h3>Game Mode</h3>
+    <RadioGroup
+        :options="[
+            { value: 'classic', label: 'Classic' },
+            { value: 'scramble', label: 'Scramble' },
+        ]"
+        v-model="game_mode"
+    />
+
+    <h3>Tiles</h3>
+    <RadioGroup
+        :options="[
+            { value: 'random-5', label: 'Random 5' },
+            { value: 'random-7', label: 'Random 7' },
+            { value: 'random-9', label: 'Random 9' },
+            { value: 'custom', label: 'Custom' },
+        ]"
+        v-model="tiles"
+    />
+    <template v-if="true">
+        <label for="custom-letters">Custom letters: </label>
+        <input type="text" id="custom-letters" name="custom-letters" maxlength="12" />
+        <br />
+    </template>
+
+    <h3>Puzzle Size</h3>
+    <RadioGroup
+        :options="[
+            { value: 'small', label: 'Small (up to 30 words)' },
+            { value: 'medium', label: 'Medium (up to 50 words)' },
+            { value: 'large', label: 'Large (up to 80 words)' },
+            { value: 'xlarge', label: 'Extra large (up to 120 words)' },
+        ]"
+        v-model="size"
+    />
+
+    <br />
+    <GenericButton
+        title="Create"
+        class="menu-button full"
+        @click="create_puzzle()"
+    >
+        Create
+    </GenericButton>
+</template>
+
+
+
+<style scoped>
+/* ... */
+</style>
