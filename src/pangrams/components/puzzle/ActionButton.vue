@@ -23,7 +23,7 @@ const props = defineProps<{
 
 <style scoped>
 .action-btn {
-    width: var(--wide-button-unit);
+    flex: 1;
     height: var(--button-unit);
     font-size: var(--button-font-size);
 }

@@ -127,7 +127,7 @@ function start_dragging(): void {
 <style scoped>
 .option-btn {
     position: relative;
-    width: var(--button-unit);
+    flex: 1;
     height: var(--button-unit);
     font-size: var(--button-font-size);
     user-select: none;

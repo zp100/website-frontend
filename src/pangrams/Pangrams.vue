@@ -155,7 +155,6 @@ function is_valid(word: string, letters: string[], key_letter: string): boolean 
     --total-width: 350px;
     --roundness: 2px;
     --button-unit: calc((var(--total-width) - 6 * var(--gap-size)) / 7);
-    --wide-button-unit: calc((var(--total-width) - 3 * var(--gap-size)) / 4);
     --guess-font-size: xx-large;
     --button-font-size: x-large;
 

@@ -21,7 +21,7 @@ watch(() => is_checked.value, () => {
 
 <template>
     <div>
-        <input type="checkbox" :id="option" v-model="is_checked" />
+        <input type="checkbox" :id="option" :name="option" v-model="is_checked" />
         <label :for="option">
             <slot></slot>
         </label>

@@ -382,6 +382,7 @@ function popup(...text: string[]): void {
 #tiles {
     touch-action: none;
     overscroll-behavior: none;
+    width: var(--total-width);
 
     display: flex;
     flex-flow: row nowrap;
@@ -391,6 +392,8 @@ function popup(...text: string[]): void {
 }
 
 #actions {
+    width: var(--total-width);
+
     display: flex;
     flex-flow: row nowrap;
     justify-content: center;
