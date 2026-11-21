@@ -134,7 +134,7 @@ function delete_puzzle(): void {
 .puzzle {
     padding: 10px;
     background-color: var(--off-black);
-    border: 1px solid var(--border-color);
+    outline: 2px solid var(--border-color);
     border-radius: var(--roundness);
 
     display: flex;

@@ -132,7 +132,7 @@ async function create_puzzle(): Promise<void> {
     max-height: calc(100% - 50px);
     color: var(--off-white);
     background-color: var(--off-black);
-    border: 1px solid var(--off-white);
+    outline: 1px solid var(--off-white);
     border-radius: var(--roundness);
 }
 
