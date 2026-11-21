@@ -10,7 +10,8 @@ const props = defineProps<{
     count: number
     guess_count: number
     is_locked: boolean
-    index: number,
+    has_tile_counts: boolean
+    index: number
 }>()
 const emit = defineEmits<{
     click: []
@@ -105,11 +106,13 @@ function start_dragging(): void {
     >
         {{ display_letter }}
 
-        <div class="letter-counter">
-            <div :class="{ 'guess-count': guess_count > 0 }">
-                {{ count - guess_count }}
+        <template v-if="has_tile_counts">
+            <div class="letter-counter">
+                <div :class="{ 'guess-count': guess_count > 0 }">
+                    {{ count - guess_count }}
+                </div>
             </div>
-        </div>
+        </template>
 
         <template v-if="is_locked">
             <div class="lock-indicator">

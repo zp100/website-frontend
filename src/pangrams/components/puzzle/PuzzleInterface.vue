@@ -28,6 +28,7 @@ const score = computed(() => current_puzzle.value.found_words.reduce((score, wor
 const total_score = computed(() => current_puzzle.value.answer_word_list.reduce((score, word) => score + get_score(word), 0))
 onMounted(() => {
     window.addEventListener('keydown', key_handler)
+    set_settings()
     set_tile_counts()
     setTimeout(() => document.querySelector('#found-words')?.scrollTo({ top: 0 }), 0)
 })
@@ -67,9 +68,32 @@ function key_handler(ev: KeyboardEvent): void {
     }
 }
 
-function get_score(word: string): number {
-    const base_score = word.length * (word.length + 1) / 2
-    return (is_pangram(word) ? base_score * 2 : base_score)
+const settings = ref({
+    words_total: true,
+    score_total: true,
+    missing_words: true,
+    tile_counts: true,
+})
+function set_settings(): void {
+    const local_words_total = window.localStorage.getItem('words_total')
+    if (local_words_total) {
+        settings.value.words_total = JSON.parse(local_words_total)
+    }
+
+    const local_score_total = window.localStorage.getItem('score_total')
+    if (local_score_total) {
+        settings.value.score_total = JSON.parse(local_score_total)
+    }
+
+    const local_missing_words = window.localStorage.getItem('missing_words')
+    if (local_missing_words) {
+        settings.value.missing_words = JSON.parse(local_missing_words)
+    }
+
+    const local_tile_counts = window.localStorage.getItem('tile_counts')
+    if (local_tile_counts) {
+        settings.value.tile_counts = JSON.parse(local_tile_counts)
+    }
 }
 
 function set_tile_counts(): void {
@@ -111,6 +135,11 @@ const guess_tile_counts = computed(() => {
 
     return tile_counts
 })
+
+function get_score(word: string): number {
+    const base_score = word.length * (word.length + 1) / 2
+    return (is_pangram(word) ? base_score * 2 : base_score)
+}
 
 const popup_messages = ref<string[][]>([])
 function show_stats(): void {
@@ -222,8 +251,10 @@ function popup(...text: string[]): void {
     <div id="word-box">
         <Stats @click="show_stats()"
             :words="current_puzzle.found_words.length"
+            :has_words_total="settings.words_total"
             :words_total="current_puzzle.answer_word_list.length"
             :score="score"
+            :has_score_total="settings.score_total"
             :score_total="total_score"
         />
 
@@ -237,7 +268,7 @@ function popup(...text: string[]): void {
                         :guess="guess"
                     />
                 </template>
-                <template v-else>
+                <template v-else-if="settings.missing_words">
                     <div class="text-block">
                         ???
                     </div>
@@ -270,6 +301,7 @@ function popup(...text: string[]): void {
                 :count="tile.count"
                 :guess_count="guess_tile_counts[tile.letter] ?? 0"
                 :is_locked="tile.is_locked"
+                :has_tile_counts="settings.tile_counts"
                 :index="index"
                 @click="guess += tile.letter"
                 @drag="(spaces) => move_letter(index, spaces)"

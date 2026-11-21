@@ -4,8 +4,10 @@ import ProgressBar from './ProgressBar.vue'
 
 const props = defineProps<{
     words: number
+    has_words_total: boolean
     words_total: number
     score: number
+    has_score_total: boolean
     score_total: number
 }>()
 const percent = computed(() => Math.floor(100 * props.score / props.score_total))
@@ -19,7 +21,7 @@ const percent = computed(() => Math.floor(100 * props.score / props.score_total)
             <div>
                 Words:
                 <span :class="{ full: percent === 100 }">
-                    {{ words }}/{{ words_total }}
+                    {{ words }}<template v-if="has_words_total">/{{ words_total }}</template>
                 </span>
             </div>
 
@@ -30,11 +32,13 @@ const percent = computed(() => Math.floor(100 * props.score / props.score_total)
             <div>
                 Score:
                 <span :class="{ full: percent === 100 }">
-                    {{ score }}/{{ score_total }}
+                    {{ score }}<template v-if="has_score_total">/{{ score_total }}</template>
                 </span>
             </div>
 
-            <ProgressBar :percent="percent" />
+            <template v-if="has_score_total">
+                <ProgressBar :percent="percent" />
+            </template>
         </div>
     </div>
 </template>
