@@ -60,7 +60,7 @@ function set_current_puzzle_num(num: number): void {
 async function create_puzzle(tile_count = 7, word_count = 50): Promise<void> {
     is_loaded.value = false
 
-    const valid_puzzles: Set<string> = new Set()
+    const valid_puzzles: Set<string[]> = new Set()
     word_list_response.value.word_list.forEach((word) => {
         if (word.endsWith('ed') || word.endsWith('ing') || word.endsWith('s')) {
             return
@@ -70,7 +70,7 @@ async function create_puzzle(tile_count = 7, word_count = 50): Promise<void> {
         if (letters.size === tile_count) {
             const puzzle = Array.from(letters)
             puzzle.sort()
-            valid_puzzles.add(puzzle.join(''))
+            valid_puzzles.add(puzzle)
         }
     })
     const puzzle_list = Array.from(valid_puzzles)
@@ -78,7 +78,7 @@ async function create_puzzle(tile_count = 7, word_count = 50): Promise<void> {
     while (true) {
         await sleep(0)
 
-        const try_letters = sample(puzzle_list).split('')
+        const try_letters = sample(puzzle_list)
         const try_key_letter = sample(try_letters)
         const try_answer_word_list = word_list_response.value.word_list.filter(
             (word) => is_valid(word, try_letters, try_key_letter)
