@@ -97,16 +97,16 @@ async function create_puzzle(): Promise<void> {
             <template v-if="tab === 'settings'">
                 <h3>Hint Options</h3>
 
-                <SettingsOption option="words_total">Show total words</SettingsOption>
+                <SettingsOption option="words_total" :default="true">Show total words</SettingsOption>
                 <br />
 
-                <SettingsOption option="score_total">Show total score</SettingsOption>
+                <SettingsOption option="score_total" :default="true">Show total score</SettingsOption>
                 <br />
                 
-                <SettingsOption option="missing_words">Show missing words</SettingsOption>
+                <SettingsOption option="missing_words" :default="true">Show missing words</SettingsOption>
                 <br />
                 
-                <SettingsOption option="tile_counts">Show tile counts</SettingsOption>
+                <SettingsOption option="tile_counts" :default="true">Show tile counts</SettingsOption>
                 <br />
             </template>
         </div>
