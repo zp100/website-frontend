@@ -5,7 +5,7 @@ import ActionButton from './ActionButton.vue'
 import Answer from './Answer.vue'
 import DynamicPopup from './DynamicPopup.vue'
 import GuessLetter from './GuessLetter.vue'
-import OptionButton from './OptionButton.vue'
+import Tile from './Tile.vue'
 import Stats from './Stats.vue'
 
 const props = defineProps<{
@@ -15,7 +15,7 @@ const props = defineProps<{
 const puzzles = inject(puzzles_key)!
 const current_puzzle = computed(() => puzzles.my_puzzle_list.value[puzzles.current_puzzle_num.value]!)
 
-const options = ref<Array<{ letter: string; count: number; is_locked: boolean }>>(
+const tiles = ref<Array<{ letter: string; count: number; is_locked: boolean }>>(
     current_puzzle.value.letters.map((letter) => ({
         letter,
         count: 0,
@@ -27,7 +27,7 @@ const answer_words_sorted = computed(() => current_puzzle.value.answer_word_list
 const total_score = computed(() => current_puzzle.value.answer_word_list.reduce((score, word) => score + get_score(word), 0))
 onMounted(() => {
     window.addEventListener('keydown', key_handler)
-    set_letter_counts()
+    set_tile_counts()
     setTimeout(() => document.querySelector('#found-words')?.scrollTo({ top: 0 }), 0)
 })
 onUnmounted(() => {
@@ -71,44 +71,44 @@ function get_score(word: string): number {
     return (is_pangram(word) ? base_score * 2 : base_score)
 }
 
-function set_letter_counts(): void {
-    const letter_counts: Record<string, number> = {}
+function set_tile_counts(): void {
+    const tile_counts: Record<string, number> = {}
 
     current_puzzle.value.answer_word_list.forEach((word) => {
         word.split('').forEach((letter) => {
-            if (letter_counts[letter] !== undefined) {
-                letter_counts[letter] += 1
+            if (tile_counts[letter] !== undefined) {
+                tile_counts[letter] += 1
             } else {
-                letter_counts[letter] = 1
+                tile_counts[letter] = 1
             }
         })
     })
 
     current_puzzle.value.found_words.forEach((word) => {
         word.split('').forEach((letter) => {
-            if (letter_counts[letter] !== undefined) {
-                letter_counts[letter] -= 1
+            if (tile_counts[letter] !== undefined) {
+                tile_counts[letter] -= 1
             }
         })
     })
 
-    options.value.forEach((option) => {
-        option.count = letter_counts[option.letter] ?? 0
+    tiles.value.forEach((tile) => {
+        tile.count = tile_counts[tile.letter] ?? 0
     })
 }
 
-const guess_letter_counts = computed(() => {
-    const letter_counts: Record<string, number>  = {}
+const guess_tile_counts = computed(() => {
+    const tile_counts: Record<string, number>  = {}
 
     guess.value.split('').forEach((letter) => {
-        if (letter_counts[letter] !== undefined) {
-            letter_counts[letter] += 1
+        if (tile_counts[letter] !== undefined) {
+            tile_counts[letter] += 1
         } else {
-            letter_counts[letter] = 1
+            tile_counts[letter] = 1
         }
     })
 
-    return letter_counts
+    return tile_counts
 })
 
 const popup_messages = ref<string[][]>([])
@@ -125,29 +125,29 @@ function is_pangram(word: string): boolean {
 
 function move_letter(old_index: number, spaces: number): void {
     const new_index = old_index + spaces
-    if (new_index < 0 || new_index >= options.value.length) {
+    if (new_index < 0 || new_index >= tiles.value.length) {
         return
     }
 
-    const removed = options.value.splice(old_index, 1)
-    const option = removed[0]!
-    options.value.splice(new_index, 0, option)
+    const removed = tiles.value.splice(old_index, 1)
+    const tile = removed[0]!
+    tiles.value.splice(new_index, 0, tile)
 }
 
 function shuffle_letters(): void {
-    for (let i = options.value.length - 1; i > 0; i--) {
-        if (options.value[i]?.is_locked) {
+    for (let i = tiles.value.length - 1; i > 0; i--) {
+        if (tiles.value[i]?.is_locked) {
             continue
         }
 
         let j = Math.floor(Math.random() * (i + 1))
-        if (options.value[j]?.is_locked) {
+        if (tiles.value[j]?.is_locked) {
             continue
         }
 
-        let temp = options.value[i]
-        options.value[i] = options.value[j]!
-        options.value[j] = temp!
+        let temp = tiles.value[i]
+        tiles.value[i] = tiles.value[j]!
+        tiles.value[j] = temp!
     }
 }
 
@@ -186,7 +186,7 @@ function submit_guess(): void {
     }
 
     if (!last_guess.value.includes(current_puzzle.value.key_letter)) {
-        popup(last_guess.value.toLocaleUpperCase(), 'Must contain key letter')
+        popup(last_guess.value.toLocaleUpperCase(), 'Must contain key tile')
         return
     }
 
@@ -209,7 +209,7 @@ function submit_guess(): void {
         popup(last_guess.value.toLocaleUpperCase(), `+${word_score}`)
     }
 
-    set_letter_counts()
+    set_tile_counts()
 }
 
 function popup(...text: string[]): void {
@@ -263,24 +263,24 @@ function popup(...text: string[]): void {
         <div id="cursor"></div>
     </div>
 
-    <div id="options">
-        <template v-for="(option, index) in options" :key="option.letter">
-            <OptionButton
-                :letter="option.letter"
-                :is_key_letter="option.letter === current_puzzle.key_letter"
-                :count="option.count"
-                :guess_count="guess_letter_counts[option.letter] ?? 0"
-                :is_locked="option.is_locked"
+    <div id="tiles">
+        <template v-for="(tile, index) in tiles" :key="tile.letter">
+            <Tile
+                :letter="tile.letter"
+                :is_key_letter="tile.letter === current_puzzle.key_letter"
+                :count="tile.count"
+                :guess_count="guess_tile_counts[tile.letter] ?? 0"
+                :is_locked="tile.is_locked"
                 :index="index"
-                @click="guess += option.letter"
+                @click="guess += tile.letter"
                 @drag="(spaces) => move_letter(index, spaces)"
-                @hold="option.is_locked = !option.is_locked"
+                @hold="tile.is_locked = !tile.is_locked"
             />
         </template>
     </div>
 
     <div id="actions">
-        <ActionButton title="Shuffle letters (Shift)" icon="shuffle" @click="shuffle_letters()" />
+        <ActionButton title="Shuffle tiles (Shift)" icon="shuffle" @click="shuffle_letters()" />
         <ActionButton title="Clear (Ctrl + Backspace)" icon="trash-can" @click="clear_guess()" />
         <ActionButton title="Backspace" icon="delete-left" @click="backspace_guess()" />
         <ActionButton title="Submit word (Enter)" icon="circle-chevron-right" @click="submit_guess()" />
@@ -348,7 +348,7 @@ function popup(...text: string[]): void {
     background-color: var(--muted);
 }
 
-#options {
+#tiles {
     touch-action: none;
     overscroll-behavior: none;
 

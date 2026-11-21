@@ -106,7 +106,7 @@ async function create_puzzle(): Promise<void> {
                 <SettingsOption option="missing_words">Show missing words</SettingsOption>
                 <br />
                 
-                <SettingsOption option="letter_counts">Show letter counts</SettingsOption>
+                <SettingsOption option="tile_counts">Show tile counts</SettingsOption>
                 <br />
             </template>
         </div>
