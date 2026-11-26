@@ -171,7 +171,6 @@ function is_valid(word: string, letters: string[], key_letter: string): boolean 
     --guess-font-size: xx-large;
     --button-font-size: x-large;
 
-    color: var(--off-white);
     font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -198,6 +197,7 @@ function is_valid(word: string, letters: string[], key_letter: string): boolean 
 
 .popup {
     width: max-content;
+    color: var(--off-white);
     background-color: var(--border-color);
     padding: 5px 8px;
     border-radius: var(--roundness);
