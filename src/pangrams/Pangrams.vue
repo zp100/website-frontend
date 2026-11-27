@@ -85,7 +85,8 @@ async function create_puzzle(tile_count = 7, word_count = 50): Promise<void> {
         )
 
         if (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count) {
-            const new_puzzle = {
+            const new_puzzle: Puzzle = {
+                game_mode: 'classic',
                 letters: try_letters,
                 key_letter: try_key_letter,
                 answer_word_list: try_answer_word_list,

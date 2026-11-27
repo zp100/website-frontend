@@ -1,11 +1,17 @@
-import type { ComputedRef, InjectionKey, Ref } from "vue"
+import type { InjectionKey, Ref } from "vue"
 
 export type Puzzle = {
     letters: string[]
-    key_letter: string
     answer_word_list: string[]
     found_words: string[]
-}
+} & (
+    {
+        game_mode: 'classic'
+        key_letter: string
+    } | {
+        game_mode: 'scramble'
+    }
+)
 
 let timeout_id: number
 export function autoTimeout(setHandler: () => void, resetHandler: () => void, timeout: number, long_reset = false): void {

@@ -253,7 +253,7 @@ function submit_guess(): void {
         return
     }
 
-    if (!last_guess.value.includes(current_puzzle.value.key_letter)) {
+    if (current_puzzle.value.game_mode === 'classic' && !last_guess.value.includes(current_puzzle.value.key_letter)) {
         popup(last_guess.value.toLocaleUpperCase(), 'Must contain key tile')
         return
     }
@@ -343,7 +343,7 @@ function popup(...text: string[]): void {
         <template v-for="letter in guess">
             <GuessLetter
                 :letter="letter"
-                :is_key="letter === current_puzzle.key_letter"
+                :is_key="current_puzzle.game_mode === 'classic' && letter === current_puzzle.key_letter"
                 :is_invalid="!current_puzzle.letters.includes(letter)"
             />
         </template>
@@ -355,7 +355,7 @@ function popup(...text: string[]): void {
         <template v-for="(tile, index) in tiles" :key="tile.letter">
             <Tile
                 :letter="tile.letter"
-                :is_key_letter="tile.letter === current_puzzle.key_letter"
+                :is_key_letter="current_puzzle.game_mode === 'classic' && tile.letter === current_puzzle.key_letter"
                 :count="tile.count"
                 :guess_count="guess_tile_counts[tile.letter] ?? 0"
                 :is_hint_enabled="is_hint_enabled"

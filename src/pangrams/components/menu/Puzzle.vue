@@ -52,78 +52,95 @@ function delete_puzzle(): void {
 
 <template>
     <div class="puzzle">
-        <div>
-            <template v-for="letter in puzzle.letters">
-                <span class="text-block letter" :class="{ 'key-letter': letter === puzzle.key_letter }">
-                    {{ letter.toLocaleUpperCase() }}
-                </span>
-            </template>
+        <div class="info">
+            <div>
+                <template v-for="letter in puzzle.letters">
+                    <span
+                        class="text-block letter"
+                        :class="{ 'key-letter': puzzle.game_mode === 'classic' && letter === puzzle.key_letter }"
+                    >
+                        {{ letter.toLocaleUpperCase() }}
+                    </span>
+                </template>
+            </div>
+
+            <div>
+                <template v-if="puzzle.game_mode === 'classic'">
+                    Classic
+                </template>
+
+                <template v-if="puzzle.game_mode === 'scramble'">
+                    Scramble
+                </template>
+            </div>
         </div>
 
         <div class="info">
-            <span>
+            <div>
                 Words: {{ puzzle.found_words.length }}
 
                 <template v-if="is_solved">
                     <FontAwesomeIcon icon="fa-solid fa-circle-check" class="full" />
                 </template>
-            </span>
+            </div>
 
-            <template v-if="is_solved">
-                <GenericButton
-                    title="View"
-                    class="menu-button"
-                    @click="play_or_view_puzzle()"
-                >
-                    View
-                </GenericButton>
-
-                <GenericButton
-                    title="Delete"
-                    class="menu-button"
-                    @click="show_delete_dialog = true"
-                >
-                    Delete
-                </GenericButton>
-
-                <template v-if="show_delete_dialog">
-                    <GenericDialog
-                        :action_buttons="{ cancel: 'Cancel', affirmative: 'Delete' }"
-                        @cancel="show_delete_dialog=false"
-                        @affirmative="delete_puzzle()"
+            <div class="button-row">
+                <template v-if="is_solved">
+                    <GenericButton
+                        title="View"
+                        class="menu-button"
+                        @click="play_or_view_puzzle()"
                     >
-                        <p>Are you sure you want to delete this puzzle?</p>
-                    </GenericDialog>
-                </template>
-            </template>
+                        View
+                    </GenericButton>
 
-            <template v-else>
-                <GenericButton
-                    title="Play"
-                    class="menu-button"
-                    @click="play_or_view_puzzle()"
-                >
-                    Play
-                </GenericButton>
-
-                <GenericButton
-                    title="Reveal"
-                    class="menu-button"
-                    @click="show_reveal_dialog = true"
-                >
-                    Reveal
-                </GenericButton>
-
-                <template v-if="show_reveal_dialog">
-                    <GenericDialog
-                        :action_buttons="{ cancel: 'Cancel', affirmative: 'Reveal' }"
-                        @cancel="show_reveal_dialog=false"
-                        @affirmative="reveal_puzzle()"
+                    <GenericButton
+                        title="Delete"
+                        class="menu-button"
+                        @click="show_delete_dialog = true"
                     >
-                        <p>Are you sure you want to reveal all of the words for this puzzle?</p>
-                    </GenericDialog>
+                        Delete
+                    </GenericButton>
+
+                    <template v-if="show_delete_dialog">
+                        <GenericDialog
+                            :action_buttons="{ cancel: 'Cancel', affirmative: 'Delete' }"
+                            @cancel="show_delete_dialog=false"
+                            @affirmative="delete_puzzle()"
+                        >
+                            <p>Are you sure you want to delete this puzzle?</p>
+                        </GenericDialog>
+                    </template>
                 </template>
-            </template>
+
+                <template v-else>
+                    <GenericButton
+                        title="Play"
+                        class="menu-button"
+                        @click="play_or_view_puzzle()"
+                    >
+                        Play
+                    </GenericButton>
+
+                    <GenericButton
+                        title="Reveal"
+                        class="menu-button"
+                        @click="show_reveal_dialog = true"
+                    >
+                        Reveal
+                    </GenericButton>
+
+                    <template v-if="show_reveal_dialog">
+                        <GenericDialog
+                            :action_buttons="{ cancel: 'Cancel', affirmative: 'Reveal' }"
+                            @cancel="show_reveal_dialog=false"
+                            @affirmative="reveal_puzzle()"
+                        >
+                            <p>Are you sure you want to reveal all of the words for this puzzle?</p>
+                        </GenericDialog>
+                    </template>
+                </template>
+            </div>
         </div>
     </div>
 </template>
@@ -153,11 +170,14 @@ function delete_puzzle(): void {
 .info {
     display: flex;
     flex-flow: row nowrap;
-    gap: var(--gap-size);
     align-items: center;
+    justify-content: space-between;
 
-    span {
-        flex: 1;
+    .button-row {
+        display: flex;
+        flex-flow: row nowrap;
+        justify-content: flex-end;
+        gap: var(--gap-size);
     }
 }
 
