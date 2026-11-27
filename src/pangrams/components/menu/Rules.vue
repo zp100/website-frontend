@@ -71,6 +71,17 @@
     </p>
     <p>As words are found, their letters are subtracted from the tile counts, so the current numbers shown are the remaining uses for each tile.</p>
 
+    <h3>Hints</h3>
+    <p>
+        Click the hint button in the top-left to reveal the tiles used for one of the remaining words.
+        The tile counts will temporarily update to reveal the tiles for the word.
+        Click the button again (or submit a word) to disable the hint.
+    </p>
+    <p>
+        The word chosen for the hint will be the shortest word that hasn't been found yet.
+        If there are multiple words of the same length, the hint will be for the first word when sorted alphabetically.
+    </p>
+
     <hr />
 
     <p><sup>1</sup>Only applies to the "Classic" game mode.</p>
