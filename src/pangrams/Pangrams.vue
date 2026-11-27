@@ -162,6 +162,7 @@ function is_valid(word: string, letters: string[], key_letter: string): boolean 
     --muted: #666;
     --off-white: #ccc;
     --temporary: #0cf;
+    --hint: #f6f;
     --separator-gap-size: 6px;
 
     --gap-size: 4px;

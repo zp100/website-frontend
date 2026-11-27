@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { computed, inject, onMounted, onUnmounted, ref } from 'vue'
-import { puzzles_key, type Puzzle } from '../../util.ts'
+import { puzzles_key } from '../../util.ts'
+import GenericButton from '../GenericButton.vue'
+import GenericDialog from '../GenericDialog.vue'
 import ActionButton from './ActionButton.vue'
 import Answer from './Answer.vue'
 import DynamicPopup from './DynamicPopup.vue'
 import GuessLetter from './GuessLetter.vue'
-import Tile from './Tile.vue'
 import Stats from './Stats.vue'
+import Tile from './Tile.vue'
 
 const props = defineProps<{
     min_len: number
@@ -14,6 +17,7 @@ const props = defineProps<{
 }>()
 const puzzles = inject(puzzles_key)!
 const current_puzzle = computed(() => puzzles.my_puzzle_list.value[puzzles.current_puzzle_num.value]!)
+const is_solved = computed(() => current_puzzle.value.found_words.length === current_puzzle.value.answer_word_list.length)
 
 const tiles = ref<Array<{ letter: string; count: number; is_locked: boolean }>>(
     current_puzzle.value.letters.map((letter) => ({
@@ -35,6 +39,26 @@ onMounted(() => {
 onUnmounted(() => {
     window.removeEventListener('keydown', key_handler)
 })
+
+const hint = computed(() =>
+    answer_words_sorted.value
+        .toSorted((a, b) => a.length - b.length)
+        .find((word) => !current_puzzle.value.found_words.includes(word))
+        ?? ''
+)
+const is_hint_enabled = ref(false)
+const show_hint_dialog = ref(false)
+function toggle_hint() {
+    if (is_solved.value) {
+        return
+    }
+
+    if (is_hint_enabled.value) {
+        is_hint_enabled.value = false
+    } else {
+        show_hint_dialog.value = true
+    }
+}
 
 const guess = ref<string>('')
 function key_handler(ev: KeyboardEvent): void {
@@ -121,6 +145,20 @@ function set_tile_counts(): void {
         tile.count = tile_counts[tile.letter] ?? 0
     })
 }
+
+const hint_tile_counts = computed(() => {
+    const tile_counts: Record<string, number>  = {}
+
+    hint.value.split('').forEach((letter) => {
+        if (tile_counts[letter] !== undefined) {
+            tile_counts[letter] += 1
+        } else {
+            tile_counts[letter] = 1
+        }
+    })
+
+    return tile_counts
+})
 
 const guess_tile_counts = computed(() => {
     const tile_counts: Record<string, number>  = {}
@@ -237,6 +275,7 @@ function submit_guess(): void {
         popup(last_guess.value.toLocaleUpperCase(), `+${get_score(last_guess.value)}`)
     }
 
+    is_hint_enabled.value = false
     set_tile_counts()
 }
 
@@ -248,6 +287,25 @@ function popup(...text: string[]): void {
 
 
 <template>
+    <GenericButton
+        id="hint-btn"
+        :class="{ 'hint': is_hint_enabled, 'disabled': is_solved }"
+        title="Hint"
+        @click="toggle_hint()"
+    >
+        <FontAwesomeIcon icon="fa-solid fa-lightbulb" />
+    </GenericButton>
+
+    <template v-if="show_hint_dialog">
+        <GenericDialog
+            :action_buttons="{ cancel: 'Cancel', affirmative: 'Show' }"
+            @cancel="show_hint_dialog = false"
+            @affirmative="is_hint_enabled = true; show_hint_dialog = false"
+        >
+            <p>Show the tiles used for one word?</p>
+        </GenericDialog>
+    </template>
+    
     <div id="word-box">
         <Stats @click="show_stats()"
             :words="current_puzzle.found_words.length"
@@ -300,6 +358,8 @@ function popup(...text: string[]): void {
                 :is_key_letter="tile.letter === current_puzzle.key_letter"
                 :count="tile.count"
                 :guess_count="guess_tile_counts[tile.letter] ?? 0"
+                :is_hint_enabled="is_hint_enabled"
+                :hint_count="hint_tile_counts[tile.letter] ?? 0"
                 :is_locked="tile.is_locked"
                 :has_tile_counts="settings.tile_counts"
                 :index="index"
@@ -321,6 +381,25 @@ function popup(...text: string[]): void {
 
 
 <style scoped>
+#hint-btn {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+
+    width: 30px;
+    height: 30px;
+    font-size: large;
+
+    &.hint {
+        color: var(--hint);
+    }
+
+    &.disabled {
+        background-color: #181818;
+        color: var(--border-color);
+    }
+}
+
 #word-box {
     position: relative;
     display: flex;

@@ -9,6 +9,8 @@ const props = defineProps<{
     is_key_letter: boolean
     count: number
     guess_count: number
+    is_hint_enabled: boolean
+    hint_count: number
     is_locked: boolean
     has_tile_counts: boolean
     index: number
@@ -41,7 +43,7 @@ watch(() => props.index, (index, old_index) => {
 
 const drag_state = ref<'none' | 'drag' | 'hold'>('none')
 function maybe_click(): void {
-    if (drag_state.value === 'none') {
+    if (!props.is_locked && drag_state.value === 'none') {
         emit('click')
     }
 }
@@ -106,11 +108,23 @@ function start_dragging(): void {
     >
         {{ display_letter }}
 
-        <template v-if="has_tile_counts">
+        <template v-if="is_hint_enabled || has_tile_counts">
             <div class="letter-counter">
-                <div :class="{ 'guess-count': guess_count > 0 }">
-                    {{ count - guess_count }}
-                </div>
+                <template v-if="is_hint_enabled">
+                    <div class="hint-count">
+                        {{ hint_count }}
+                    </div>
+                </template>
+                <template v-else-if="guess_count > 0">
+                    <div class="guess-count">
+                        {{ count - guess_count }}
+                    </div>
+                </template>
+                <template v-else>
+                    <div>
+                        {{ count }}
+                    </div>
+                </template>
             </div>
         </template>
 
@@ -198,6 +212,10 @@ function start_dragging(): void {
         border-radius: 999px;
 
         font-size: small;
+
+        &.hint-count {
+            color: var(--hint);
+        }
 
         &.guess-count {
             color: var(--temporary);
