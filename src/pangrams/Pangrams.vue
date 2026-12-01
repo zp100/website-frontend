@@ -83,7 +83,6 @@ provide(puzzles_key, {
     create_puzzle,
 })
 
-const alphabet = new Set('abcdefghijklmnopqrstuvwxyz'.split(''))
 async function get_classic_puzzle(tile_count: number, word_count: number): Promise<Puzzle> {
     const puzzle_list = get_puzzle_list(tile_count, true)
 
@@ -91,10 +90,10 @@ async function get_classic_puzzle(tile_count: number, word_count: number): Promi
         await sleep(0)
 
         const try_letters = sample(puzzle_list)
-        const invalid_letters = alphabet.difference(new Set(try_letters))
+        const letters_set = new Set(try_letters)
         const try_key_letter = sample(try_letters)
         const try_answer_word_list = word_list_response.value.word_list.filter(
-            (word) => is_valid_classic(word, invalid_letters, try_key_letter)
+            (word) => is_valid_classic(word, letters_set, try_key_letter)
         )
 
         if (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count) {
@@ -116,9 +115,9 @@ async function get_scramble_puzzle(tile_count: number, word_count: number): Prom
         await sleep(0)
 
         const try_letters = sample(puzzle_list)
-        const invalid_letters = alphabet.difference(new Set(try_letters))
+        const letters_set = new Set(try_letters)
         const try_answer_word_list = word_list_response.value.word_list.filter(
-            (word) => is_valid_scramble(word, invalid_letters)
+            (word) => is_valid_scramble(word, letters_set)
         )
 
         if (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count) {
@@ -150,14 +149,14 @@ function get_puzzle_list(tile_count: number, allow_duplicate_tiles: boolean): st
     return Array.from(valid_puzzles)
 }
 
-function is_valid_classic(word: string, invalid_letters: Set<string>, key_letter: string): boolean {
+function is_valid_classic(word: string, letters: Set<string>, key_letter: string): boolean {
     const word_letters = new Set(word.split(''))
-    return (word_letters.has(key_letter) && word_letters.isDisjointFrom(invalid_letters))
+    return (word_letters.has(key_letter) && word_letters.isSubsetOf(letters))
 }
 
-function is_valid_scramble(word: string, invalid_letters: Set<string>): boolean {
+function is_valid_scramble(word: string, letters: Set<string>): boolean {
     const word_letters = new Set(word.split(''))
-    return (word_letters.size === word.length && word_letters.isDisjointFrom(invalid_letters))
+    return (word_letters.size === word.length && word_letters.isSubsetOf(letters))
 }
 </script>
 
