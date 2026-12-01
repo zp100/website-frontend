@@ -5,7 +5,7 @@ import GenericButton from './components/GenericButton.vue'
 import Menu from './components/menu/Menu.vue'
 import PuzzleInterface from './components/puzzle/PuzzleInterface.vue'
 import Spinner from './components/Spinner.vue'
-import { puzzles_key, sample, sleep, type Puzzle } from './util'
+import { puzzles_key, sample, sleep, type GameMode, type Puzzle } from './util'
 
 const is_loaded = ref(false)
 onMounted(async () => {
@@ -57,9 +57,33 @@ const current_puzzle_num = ref(0)
 function set_current_puzzle_num(num: number): void {
     current_puzzle_num.value = num;
 }
-async function create_puzzle(tile_count = 7, word_count = 50): Promise<void> {
+async function create_puzzle(game_mode: GameMode = 'classic', tile_count = 7, word_count = 50): Promise<void> {
     is_loaded.value = false
 
+    let new_puzzle: Puzzle
+    switch (game_mode) {
+        case 'classic':
+            new_puzzle = await get_classic_puzzle(tile_count, word_count)
+            break
+
+        case 'scramble':
+            new_puzzle = await get_scramble_puzzle(tile_count, word_count)
+    }
+    set_my_puzzle_list(my_puzzle_list.value.concat(new_puzzle))
+    set_current_puzzle_num(my_puzzle_list.value.length - 1)
+
+    is_loaded.value = true
+}
+provide(puzzles_key, {
+    my_puzzle_list,
+    set_my_puzzle_list,
+    current_puzzle_num,
+    set_current_puzzle_num,
+    create_puzzle,
+})
+
+const alphabet = new Set('abcdefghijklmnopqrstuvwxyz'.split(''))
+async function get_classic_puzzle(tile_count: number, word_count: number): Promise<Puzzle> {
     const valid_puzzles: Set<string[]> = new Set()
     word_list_response.value.word_list.forEach((word) => {
         if (word.endsWith('ed') || word.endsWith('ing') || word.endsWith('s')) {
@@ -79,46 +103,74 @@ async function create_puzzle(tile_count = 7, word_count = 50): Promise<void> {
         await sleep(0)
 
         const try_letters = sample(puzzle_list)
+        const invalid_letters = alphabet.difference(new Set(try_letters))
         const try_key_letter = sample(try_letters)
         const try_answer_word_list = word_list_response.value.word_list.filter(
-            (word) => is_valid(word, try_letters, try_key_letter)
+            (word) => is_valid_classic(word, invalid_letters, try_key_letter)
         )
 
         if (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count) {
-            const new_puzzle: Puzzle = {
+            return {
                 game_mode: 'classic',
                 letters: try_letters,
                 key_letter: try_key_letter,
                 answer_word_list: try_answer_word_list,
                 found_words: [],
             }
-            set_my_puzzle_list(my_puzzle_list.value.concat(new_puzzle))
-            set_current_puzzle_num(my_puzzle_list.value.length - 1)
-            is_loaded.value = true
-            return
         }
     }
 }
-provide(puzzles_key, {
-    my_puzzle_list,
-    set_my_puzzle_list,
-    current_puzzle_num,
-    set_current_puzzle_num,
-    create_puzzle,
-})
 
-function is_valid(word: string, letters: string[], key_letter: string): boolean {
+async function get_scramble_puzzle(tile_count: number, word_count: number): Promise<Puzzle> {
+    const valid_puzzles: Set<string[]> = new Set()
+    word_list_response.value.word_list.forEach((word) => {
+        if (word.endsWith('ed') || word.endsWith('ing') || word.endsWith('s')) {
+            return
+        }
+
+        const puzzle = word.split('')
+        if (puzzle.length === tile_count) {
+            puzzle.sort()
+            valid_puzzles.add(puzzle)
+        }
+    })
+    const puzzle_list = Array.from(valid_puzzles)
+
+    while (true) {
+        await sleep(0)
+
+        const try_letters = sample(puzzle_list)
+        const letter_counts: Record<string, number> = {}
+        try_letters.forEach((letter) => letter_counts[letter] = (letter_counts[letter] ?? 0) + 1)
+        const try_answer_word_list = word_list_response.value.word_list.filter(
+            (word) => is_valid_scramble(word, letter_counts)
+        )
+
+        if (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count) {
+            return {
+                game_mode: 'scramble',
+                letters: try_letters,
+                answer_word_list: try_answer_word_list,
+                found_words: [],
+            }
+        }
+    }
+}
+
+function is_valid_classic(word: string, invalid_letters: Set<string>, key_letter: string): boolean {
     const word_letters = new Set(word.split(''))
+    return (word_letters.has(key_letter) && word_letters.isDisjointFrom(invalid_letters))
+}
 
-    if (!word_letters.has(key_letter)) {
-        return false
-    }
+function is_valid_scramble(word: string, letter_counts: Record<string, number>): boolean {
+    const word_letter_counts: Record<string, number> = {}
 
-    const alphabet = new Set('abcdefghijklmnopqrstuvwxyz'.split(''))
-    const invalid_letters = alphabet.difference(new Set(letters))
-    if (!word_letters.isDisjointFrom(invalid_letters)) {
-        return false
-    }
+    word.split('').forEach((letter) => {
+        word_letter_counts[letter] = (word_letter_counts[letter] ?? 0) + 1
+        if (word_letter_counts[letter] > (letter_counts[letter] ?? 0)) {
+            return false
+        }
+    })
 
     return true
 }

@@ -1,5 +1,6 @@
 import type { InjectionKey, Ref } from "vue"
 
+export type GameMode = 'classic' | 'scramble'
 export type Puzzle = {
     letters: string[]
     answer_word_list: string[]
@@ -45,5 +46,5 @@ export const puzzles_key: InjectionKey<{
     set_my_puzzle_list: (list: Puzzle[]) => void
     current_puzzle_num: Ref<number>
     set_current_puzzle_num: (num: number) => void
-    create_puzzle: (tile_count?: number, word_count?: number) => Promise<void>
+    create_puzzle: (game_mode?: GameMode, tile_count?: number, word_count?: number) => Promise<void>
 }> = Symbol()

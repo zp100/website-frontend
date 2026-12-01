@@ -148,29 +148,13 @@ function set_tile_counts(): void {
 
 const hint_tile_counts = computed(() => {
     const tile_counts: Record<string, number>  = {}
-
-    hint.value.split('').forEach((letter) => {
-        if (tile_counts[letter] !== undefined) {
-            tile_counts[letter] += 1
-        } else {
-            tile_counts[letter] = 1
-        }
-    })
-
+    hint.value.split('').forEach((letter) => tile_counts[letter] = (tile_counts[letter] ?? 0) + 1)
     return tile_counts
 })
 
 const guess_tile_counts = computed(() => {
     const tile_counts: Record<string, number>  = {}
-
-    guess.value.split('').forEach((letter) => {
-        if (tile_counts[letter] !== undefined) {
-            tile_counts[letter] += 1
-        } else {
-            tile_counts[letter] = 1
-        }
-    })
-
+    guess.value.split('').forEach((letter) => tile_counts[letter] = (tile_counts[letter] ?? 0) + 1)
     return tile_counts
 })
 

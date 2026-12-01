@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { puzzles_key } from '@/pangrams/util'
+import { puzzles_key, type GameMode } from '@/pangrams/util'
 import { inject, ref } from 'vue'
 import GenericButton from '../GenericButton.vue'
 import RadioGroup from './RadioGroup.vue'
@@ -9,7 +9,7 @@ const emit = defineEmits<{
 }>()
 const puzzles = inject(puzzles_key)!
 
-const game_mode = ref('classic')
+const game_mode = ref<GameMode>('classic')
 const tiles = ref('random-7')
 const size = ref('medium')
 
@@ -29,7 +29,7 @@ async function create_puzzle(): Promise<void> {
         'x-large': 120,
     }[size.value]
 
-    await puzzles.create_puzzle(tile_count, word_count)
+    await puzzles.create_puzzle(game_mode.value, tile_count, word_count)
 }
 </script>
 
@@ -40,7 +40,7 @@ async function create_puzzle(): Promise<void> {
     <RadioGroup
         :options="[
             { value: 'classic', label: 'Classic' },
-            { value: 'scramble', label: 'Scramble', is_disabled: true },
+            { value: 'scramble', label: 'Scramble' },
         ]"
         v-model="game_mode"
     />
