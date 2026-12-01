@@ -68,7 +68,9 @@ function delete_puzzle(): void {
                 <template v-if="puzzle.game_mode === 'classic'">
                     Classic
                 </template>
-
+                <template v-if="puzzle.game_mode === 'unlocked'">
+                    Unlocked
+                </template>
                 <template v-if="puzzle.game_mode === 'scramble'">
                     Scramble
                 </template>

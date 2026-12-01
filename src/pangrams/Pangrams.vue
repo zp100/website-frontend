@@ -66,6 +66,10 @@ async function create_puzzle(game_mode: GameMode = 'classic', tile_count = 7, wo
             new_puzzle = await get_classic_puzzle(tile_count, word_count)
             break
 
+        case 'unlocked':
+            new_puzzle = await get_unlocked_puzzle(tile_count, word_count)
+            break
+
         case 'scramble':
             new_puzzle = await get_scramble_puzzle(tile_count, word_count)
             break
@@ -101,6 +105,29 @@ async function get_classic_puzzle(tile_count: number, word_count: number): Promi
                 game_mode: 'classic',
                 letters: try_letters,
                 key_letter: try_key_letter,
+                answer_word_list: try_answer_word_list,
+                found_words: [],
+            }
+        }
+    }
+}
+
+async function get_unlocked_puzzle(tile_count: number, word_count: number): Promise<Puzzle> {
+    const puzzle_list = get_puzzle_list(tile_count, false)
+
+    while (true) {
+        await sleep(0)
+
+        const try_letters = sample(puzzle_list)
+        const letters_set = new Set(try_letters)
+        const try_answer_word_list = word_list_response.value.word_list.filter(
+            (word) => is_valid_unlocked(word, letters_set)
+        )
+
+        if (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count) {
+            return {
+                game_mode: 'unlocked',
+                letters: try_letters,
                 answer_word_list: try_answer_word_list,
                 found_words: [],
             }
@@ -152,6 +179,11 @@ function get_puzzle_list(tile_count: number, allow_duplicate_tiles: boolean): st
 function is_valid_classic(word: string, letters: Set<string>, key_letter: string): boolean {
     const word_letters = new Set(word.split(''))
     return (word_letters.has(key_letter) && word_letters.isSubsetOf(letters))
+}
+
+function is_valid_unlocked(word: string, letters: Set<string>): boolean {
+    const word_letters = new Set(word.split(''))
+    return word_letters.isSubsetOf(letters)
 }
 
 function is_valid_scramble(word: string, letters: Set<string>): boolean {

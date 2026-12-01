@@ -1,6 +1,6 @@
 import type { InjectionKey, Ref } from "vue"
 
-export type GameMode = 'classic' | 'scramble'
+export type GameMode = 'classic' | 'unlocked' | 'scramble'
 export type Puzzle = {
     letters: string[]
     answer_word_list: string[]
@@ -9,6 +9,8 @@ export type Puzzle = {
     {
         game_mode: 'classic'
         key_letter: string
+    } | {
+        game_mode: 'unlocked'
     } | {
         game_mode: 'scramble'
     }

@@ -40,12 +40,16 @@ async function create_puzzle(): Promise<void> {
     <RadioGroup
         :options="[
             { value: 'classic', label: 'Classic' },
+            { value: 'unlocked', label: 'Unlocked' },
             { value: 'scramble', label: 'Scramble' },
         ]"
         v-model="game_mode"
     />
     <template v-if="game_mode === 'classic'">
         <p>Create words using the key tile.</p>
+    </template>
+    <template v-if="game_mode === 'unlocked'">
+        <p>No limits!</p>
     </template>
     <template v-if="game_mode === 'scramble'">
         <p>Tiles can only be used once per word.</p>
