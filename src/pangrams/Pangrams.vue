@@ -85,20 +85,7 @@ provide(puzzles_key, {
 
 const alphabet = new Set('abcdefghijklmnopqrstuvwxyz'.split(''))
 async function get_classic_puzzle(tile_count: number, word_count: number): Promise<Puzzle> {
-    const valid_puzzles: Set<string[]> = new Set()
-    word_list_response.value.word_list.forEach((word) => {
-        if (word.endsWith('ed') || word.endsWith('ing') || word.endsWith('s')) {
-            return
-        }
-
-        const letters = new Set(word.split(''))
-        if (letters.size === tile_count) {
-            const puzzle = Array.from(letters)
-            puzzle.sort()
-            valid_puzzles.add(puzzle)
-        }
-    })
-    const puzzle_list = Array.from(valid_puzzles)
+    const puzzle_list = get_puzzle_list(tile_count, true)
 
     while (true) {
         await sleep(0)
@@ -123,28 +110,15 @@ async function get_classic_puzzle(tile_count: number, word_count: number): Promi
 }
 
 async function get_scramble_puzzle(tile_count: number, word_count: number): Promise<Puzzle> {
-    const valid_puzzles: Set<string[]> = new Set()
-    word_list_response.value.word_list.forEach((word) => {
-        if (word.endsWith('ed') || word.endsWith('ing') || word.endsWith('s')) {
-            return
-        }
-
-        const puzzle = word.split('')
-        if (puzzle.length === tile_count) {
-            puzzle.sort()
-            valid_puzzles.add(puzzle)
-        }
-    })
-    const puzzle_list = Array.from(valid_puzzles)
+    const puzzle_list = get_puzzle_list(tile_count, false)
 
     while (true) {
         await sleep(0)
 
         const try_letters = sample(puzzle_list)
-        const letter_counts: Record<string, number> = {}
-        try_letters.forEach((letter) => letter_counts[letter] = (letter_counts[letter] ?? 0) + 1)
+        const invalid_letters = alphabet.difference(new Set(try_letters))
         const try_answer_word_list = word_list_response.value.word_list.filter(
-            (word) => is_valid_scramble(word, letter_counts)
+            (word) => is_valid_scramble(word, invalid_letters)
         )
 
         if (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count) {
@@ -158,18 +132,32 @@ async function get_scramble_puzzle(tile_count: number, word_count: number): Prom
     }
 }
 
+function get_puzzle_list(tile_count: number, allow_duplicate_tiles: boolean): string[][] {
+    const valid_puzzles: Set<string[]> = new Set()
+    word_list_response.value.word_list.forEach((word) => {
+        if (word.endsWith('ed') || word.endsWith('ing') || word.endsWith('s')) {
+            return
+        }
+
+        const letters = new Set(word.split(''))
+        const puzzle = Array.from(letters)
+        if (letters.size === tile_count && (allow_duplicate_tiles || puzzle.length === tile_count)) {
+            puzzle.sort()
+            valid_puzzles.add(puzzle)
+        }
+    })
+
+    return Array.from(valid_puzzles)
+}
+
 function is_valid_classic(word: string, invalid_letters: Set<string>, key_letter: string): boolean {
     const word_letters = new Set(word.split(''))
     return (word_letters.has(key_letter) && word_letters.isDisjointFrom(invalid_letters))
 }
 
-function is_valid_scramble(word: string, letter_counts: Record<string, number>): boolean {
-    const word_letter_counts: Record<string, number> = {}
-
-    return word.split('').every((letter) => {
-        word_letter_counts[letter] = (word_letter_counts[letter] ?? 0) + 1
-        return (word_letter_counts[letter] <= (letter_counts[letter] ?? 0))
-    })
+function is_valid_scramble(word: string, invalid_letters: Set<string>): boolean {
+    const word_letters = new Set(word.split(''))
+    return (word_letters.size === word.length && word_letters.isDisjointFrom(invalid_letters))
 }
 </script>
 
