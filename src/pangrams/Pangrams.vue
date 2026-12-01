@@ -166,14 +166,10 @@ function is_valid_classic(word: string, invalid_letters: Set<string>, key_letter
 function is_valid_scramble(word: string, letter_counts: Record<string, number>): boolean {
     const word_letter_counts: Record<string, number> = {}
 
-    word.split('').forEach((letter) => {
+    return word.split('').every((letter) => {
         word_letter_counts[letter] = (word_letter_counts[letter] ?? 0) + 1
-        if (word_letter_counts[letter] > (letter_counts[letter] ?? 0)) {
-            return false
-        }
+        return (word_letter_counts[letter] <= (letter_counts[letter] ?? 0))
     })
-
-    return true
 }
 </script>
 
