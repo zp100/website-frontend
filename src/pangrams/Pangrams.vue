@@ -68,6 +68,7 @@ async function create_puzzle(game_mode: GameMode = 'classic', tile_count = 7, wo
 
         case 'scramble':
             new_puzzle = await get_scramble_puzzle(tile_count, word_count)
+            break
     }
     set_my_puzzle_list(my_puzzle_list.value.concat(new_puzzle))
     set_current_puzzle_num(my_puzzle_list.value.length - 1)
