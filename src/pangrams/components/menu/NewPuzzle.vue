@@ -26,7 +26,6 @@ async function create_puzzle(): Promise<void> {
         'small': 30,
         'medium': 50,
         'large': 80,
-        'x-large': 120,
     }[size.value]
 
     await puzzles.create_puzzle(game_mode.value, tile_count, word_count)
@@ -77,7 +76,6 @@ async function create_puzzle(): Promise<void> {
             { value: 'small', label: 'Small (up to 30 words)' },
             { value: 'medium', label: 'Medium (up to 50 words)' },
             { value: 'large', label: 'Large (up to 80 words)' },
-            { value: 'x-large', label: 'Extra large (up to 120 words)' },
         ]"
         v-model="size"
     />
