@@ -248,6 +248,22 @@ function submit_guess(): void {
         return
     }
 
+    if (current_puzzle.value.game_mode === 'scramble') {
+        const letter_counts: Record<string, number> = {}
+        current_puzzle.value.letters.forEach((letter) => letter_counts[letter] = (letter_counts[letter] ?? 0) + 1)
+
+        const guess_letter_counts: Record<string, number> = {}
+        const is_subset = last_guess.value.split('').every((letter) => {
+            guess_letter_counts[letter] = (guess_letter_counts[letter] ?? 0) + 1
+            return (guess_letter_counts[letter] <= (letter_counts[letter] ?? 0))
+        })
+
+        if (!is_subset) {
+            popup(last_guess.value.toLocaleUpperCase(), 'Cannot reuse tiles in a word')
+            return
+        }
+    }
+
     const updated_puzzle = { ...current_puzzle.value }
     updated_puzzle.found_words.push(last_guess.value)
     const new_my_puzzle_list = puzzles.my_puzzle_list.value.toSpliced(puzzles.current_puzzle_num.value, 1, updated_puzzle)
