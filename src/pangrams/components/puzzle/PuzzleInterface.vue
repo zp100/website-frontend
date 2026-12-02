@@ -237,14 +237,14 @@ function submit_guess(): void {
         return
     }
 
-    if (current_puzzle.value.game_mode === 'classic' && !last_guess.value.includes(current_puzzle.value.key_letter)) {
-        popup(last_guess.value.toLocaleUpperCase(), 'Must contain key tile')
-        return
-    }
-
     const is_bad_input = last_guess.value.split('').some((letter) => !current_puzzle.value.letters.includes(letter))
     if (is_bad_input) {
         popup(last_guess.value.toLocaleUpperCase(), 'Must use listed letters')
+        return
+    }
+
+    if (current_puzzle.value.game_mode === 'classic' && !last_guess.value.includes(current_puzzle.value.key_letter)) {
+        popup(last_guess.value.toLocaleUpperCase(), 'Must contain key tile')
         return
     }
 
