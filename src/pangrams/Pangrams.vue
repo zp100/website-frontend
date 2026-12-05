@@ -31,6 +31,10 @@ async function setup(): Promise<void> {
     if (local_word_list_response && local_my_puzzle_list) {
         word_list_response.value = JSON.parse(local_word_list_response)
         my_puzzle_list.value = JSON.parse(local_my_puzzle_list)
+
+        // Default to "Classic" for puzzles created before game modes were added.
+        my_puzzle_list.value.forEach((puzzle) => puzzle.game_mode ??= 'classic')
+
         if (my_puzzle_list.value.length >= 1) {
             return
         }
