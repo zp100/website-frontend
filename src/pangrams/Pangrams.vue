@@ -61,21 +61,24 @@ const current_puzzle_num = ref(0)
 function set_current_puzzle_num(num: number): void {
     current_puzzle_num.value = num;
 }
-async function create_puzzle(game_mode: GameMode = 'classic', tile_count = 7, word_count = 50): Promise<void> {
+async function create_puzzle(game_mode: GameMode = 'classic', tile_count = 7, word_count = 50, tile_set: string[] = []): Promise<void> {
     is_loaded.value = false
+
+    const puzzle_list = (tile_set.length > 0 ? [ tile_set ] : get_puzzle_list(tile_count, game_mode === 'classic'))
+    const puzzle_word_count = (tile_set.length > 0 ? undefined : word_count)
 
     let new_puzzle: Puzzle
     switch (game_mode) {
         case 'classic':
-            new_puzzle = await get_classic_puzzle(tile_count, word_count)
+            new_puzzle = await get_classic_puzzle(puzzle_list, puzzle_word_count)
             break
 
         case 'unlocked':
-            new_puzzle = await get_unlocked_puzzle(tile_count, word_count)
+            new_puzzle = await get_unlocked_puzzle(puzzle_list, puzzle_word_count)
             break
 
         case 'scramble':
-            new_puzzle = await get_scramble_puzzle(tile_count, word_count)
+            new_puzzle = await get_scramble_puzzle(puzzle_list, puzzle_word_count)
             break
     }
     set_my_puzzle_list(my_puzzle_list.value.concat(new_puzzle))
@@ -90,77 +93,6 @@ provide(puzzles_key, {
     set_current_puzzle_num,
     create_puzzle,
 })
-
-async function get_classic_puzzle(tile_count: number, word_count: number): Promise<Puzzle> {
-    const puzzle_list = get_puzzle_list(tile_count, true)
-
-    while (true) {
-        await sleep(0)
-
-        const try_letters = sample(puzzle_list)
-        const letters_set = new Set(try_letters)
-        const try_key_letter = sample(try_letters)
-        const try_answer_word_list = word_list_response.value.word_list.filter(
-            (word) => is_valid_classic(word, letters_set, try_key_letter)
-        )
-
-        if (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count) {
-            return {
-                game_mode: 'classic',
-                letters: try_letters,
-                key_letter: try_key_letter,
-                answer_word_list: try_answer_word_list,
-                found_words: [],
-            }
-        }
-    }
-}
-
-async function get_unlocked_puzzle(tile_count: number, word_count: number): Promise<Puzzle> {
-    const puzzle_list = get_puzzle_list(tile_count, false)
-
-    while (true) {
-        await sleep(0)
-
-        const try_letters = sample(puzzle_list)
-        const letters_set = new Set(try_letters)
-        const try_answer_word_list = word_list_response.value.word_list.filter(
-            (word) => is_valid_unlocked(word, letters_set)
-        )
-
-        if (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count) {
-            return {
-                game_mode: 'unlocked',
-                letters: try_letters,
-                answer_word_list: try_answer_word_list,
-                found_words: [],
-            }
-        }
-    }
-}
-
-async function get_scramble_puzzle(tile_count: number, word_count: number): Promise<Puzzle> {
-    const puzzle_list = get_puzzle_list(tile_count, false)
-
-    while (true) {
-        await sleep(0)
-
-        const try_letters = sample(puzzle_list)
-        const letters_set = new Set(try_letters)
-        const try_answer_word_list = word_list_response.value.word_list.filter(
-            (word) => is_valid_scramble(word, letters_set)
-        )
-
-        if (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count) {
-            return {
-                game_mode: 'scramble',
-                letters: try_letters,
-                answer_word_list: try_answer_word_list,
-                found_words: [],
-            }
-        }
-    }
-}
 
 function get_puzzle_list(tile_count: number, allow_duplicate_tiles: boolean): string[][] {
     const valid_puzzles: Set<string[]> = new Set()
@@ -178,6 +110,80 @@ function get_puzzle_list(tile_count: number, allow_duplicate_tiles: boolean): st
     })
 
     return Array.from(valid_puzzles)
+}
+
+async function get_classic_puzzle(puzzle_list: string[][], word_count?: number): Promise<Puzzle> {
+    while (true) {
+        await sleep(0)
+
+        const try_letters = sample(puzzle_list)
+        const letters_set = new Set(try_letters)
+        const try_key_letter = sample(try_letters)
+        const try_answer_word_list = word_list_response.value.word_list.filter(
+            (word) => is_valid_classic(word, letters_set, try_key_letter)
+        )
+
+        if (
+            word_count === undefined ||
+            (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count)
+        ) {
+            return {
+                game_mode: 'classic',
+                letters: try_letters,
+                key_letter: try_key_letter,
+                answer_word_list: try_answer_word_list,
+                found_words: [],
+            }
+        }
+    }
+}
+
+async function get_unlocked_puzzle(puzzle_list: string[][], word_count?: number): Promise<Puzzle> {
+    while (true) {
+        await sleep(0)
+
+        const try_letters = sample(puzzle_list)
+        const letters_set = new Set(try_letters)
+        const try_answer_word_list = word_list_response.value.word_list.filter(
+            (word) => is_valid_unlocked(word, letters_set)
+        )
+
+        if (
+            word_count === undefined ||
+            (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count)
+        ) {
+            return {
+                game_mode: 'unlocked',
+                letters: try_letters,
+                answer_word_list: try_answer_word_list,
+                found_words: [],
+            }
+        }
+    }
+}
+
+async function get_scramble_puzzle(puzzle_list: string[][], word_count?: number): Promise<Puzzle> {
+    while (true) {
+        await sleep(0)
+
+        const try_letters = sample(puzzle_list)
+        const letters_set = new Set(try_letters)
+        const try_answer_word_list = word_list_response.value.word_list.filter(
+            (word) => is_valid_scramble(word, letters_set)
+        )
+
+        if (
+            word_count === undefined ||
+            (try_answer_word_list.length >= word_count / 2 && try_answer_word_list.length <= word_count)
+        ) {
+            return {
+                game_mode: 'scramble',
+                letters: try_letters,
+                answer_word_list: try_answer_word_list,
+                found_words: [],
+            }
+        }
+    }
 }
 
 function is_valid_classic(word: string, letters: Set<string>, key_letter: string): boolean {

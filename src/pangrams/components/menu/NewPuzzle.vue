@@ -11,6 +11,7 @@ const puzzles = inject(puzzles_key)!
 
 const game_mode = ref<GameMode>('classic')
 const tiles = ref('random-7')
+const custom_tiles = ref('')
 const size = ref('medium')
 
 async function create_puzzle(): Promise<void> {
@@ -20,6 +21,7 @@ async function create_puzzle(): Promise<void> {
         'random-5': 5,
         'random-7': 7,
         'random-9': 9,
+        'custom': custom_tiles.value.length,
     }[tiles.value]
 
     const word_count = {
@@ -28,7 +30,9 @@ async function create_puzzle(): Promise<void> {
         'large': 80,
     }[size.value]
 
-    await puzzles.create_puzzle(game_mode.value, tile_count, word_count)
+    const tile_set = Array.from(new Set(custom_tiles.value.split('')))
+
+    await puzzles.create_puzzle(game_mode.value, tile_count, word_count, tile_set)
 }
 </script>
 
@@ -60,25 +64,29 @@ async function create_puzzle(): Promise<void> {
             { value: 'random-5', label: 'Random 5' },
             { value: 'random-7', label: 'Random 7' },
             { value: 'random-9', label: 'Random 9' },
-            { value: 'custom', label: 'Custom', is_disabled: true },
+            { value: 'custom', label: 'Custom' },
         ]"
         v-model="tiles"
     />
+
     <template v-if="tiles === 'custom'">
         <br />
-        <label for="custom-letters">Custom letters: </label>
-        <input type="text" id="custom-letters" name="custom-letters" maxlength="12" />
+        <label for="custom-tiles">Custom tiles: </label>
+        <input id="custom-tiles" name="custom-tiles" maxlength="12" v-model="custom_tiles" />
+        <br />
     </template>
 
-    <h3>Puzzle Size</h3>
-    <RadioGroup
-        :options="[
-            { value: 'small', label: 'Small (up to 30 words)' },
-            { value: 'medium', label: 'Medium (up to 50 words)' },
-            { value: 'large', label: 'Large (up to 80 words)' },
-        ]"
-        v-model="size"
-    />
+    <template v-else>
+        <h3>Puzzle Size</h3>
+        <RadioGroup
+            :options="[
+                { value: 'small', label: 'Small (up to 30 words)' },
+                { value: 'medium', label: 'Medium (up to 50 words)' },
+                { value: 'large', label: 'Large (up to 80 words)' },
+            ]"
+            v-model="size"
+        />
+    </template>
 
     <br />
     <GenericButton
@@ -89,9 +97,3 @@ async function create_puzzle(): Promise<void> {
         Create
     </GenericButton>
 </template>
-
-
-
-<style scoped>
-/* ... */
-</style>
