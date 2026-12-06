@@ -110,7 +110,12 @@ function start_dragging(): void {
 
         <template v-if="is_hint_enabled || has_tile_counts">
             <div class="letter-counter">
-                <template v-if="is_hint_enabled">
+                <template v-if="is_hint_enabled && guess_count > 0">
+                    <div class="guess-count">
+                        {{ hint_count - guess_count }}
+                    </div>
+                </template>
+                <template v-else-if="is_hint_enabled">
                     <div class="hint-count">
                         {{ hint_count }}
                     </div>
