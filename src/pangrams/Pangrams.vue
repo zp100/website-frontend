@@ -6,6 +6,7 @@ import Menu from './components/menu/Menu.vue'
 import PuzzleInterface from './components/puzzle/PuzzleInterface.vue'
 import Spinner from './components/Spinner.vue'
 import { puzzles_key, sample, sleep, type GameMode, type Puzzle } from './util'
+import GenericDialog from './components/GenericDialog.vue'
 
 const is_loaded = ref(false)
 onMounted(async () => {
@@ -16,6 +17,7 @@ onMounted(async () => {
 })
 
 const show_menu = ref(false)
+const show_create_fail_dialog = ref(false)
 type WordListResponse = {
     min_len: number
     word_list: string[]
@@ -81,8 +83,13 @@ async function create_puzzle(game_mode: GameMode = 'classic', tile_count = 7, wo
             new_puzzle = await get_scramble_puzzle(puzzle_list, puzzle_word_count)
             break
     }
-    set_my_puzzle_list(my_puzzle_list.value.concat(new_puzzle))
-    set_current_puzzle_num(my_puzzle_list.value.length - 1)
+
+    if (new_puzzle.answer_word_list.length > 0) {
+        set_my_puzzle_list(my_puzzle_list.value.concat(new_puzzle))
+        set_current_puzzle_num(my_puzzle_list.value.length - 1)
+    } else {
+        show_create_fail_dialog.value = true
+    }
 
     is_loaded.value = true
 }
@@ -206,7 +213,16 @@ function is_valid_scramble(word: string, letters: Set<string>): boolean {
 
 <template>
     <div id="game">
-        <template v-if="show_menu">
+        <template v-if="show_create_fail_dialog">
+            <GenericDialog
+                :action_buttons="{ cancel: 'Okay' }"
+                @cancel="show_create_fail_dialog = false"
+            >
+                <p>Failed to create a puzzle from the given tiles.</p>
+            </GenericDialog>
+        </template>
+
+        <template v-else-if="show_menu">
             <Menu @close="show_menu = false" />
         </template>
 

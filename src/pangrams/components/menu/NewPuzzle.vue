@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { puzzles_key, type GameMode } from '@/pangrams/util'
-import { inject, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
 import GenericButton from '../GenericButton.vue'
 import RadioGroup from './RadioGroup.vue'
 
@@ -14,7 +14,12 @@ const tiles = ref('random-7')
 const custom_tiles = ref('')
 const size = ref('medium')
 
+const is_valid_puzzle = computed(() => tiles.value !== 'custom' || custom_tiles.value.length > 0)
 async function create_puzzle(): Promise<void> {
+    if (!is_valid_puzzle.value) {
+        return
+    }
+
     emit('close_menu')
 
     const tile_count = {
@@ -92,8 +97,18 @@ async function create_puzzle(): Promise<void> {
     <GenericButton
         title="Create"
         class="menu-button full"
+        :class="{ 'disabled': !is_valid_puzzle }"
         @click="create_puzzle()"
     >
         Create
     </GenericButton>
 </template>
+
+
+
+<style scoped>
+.disabled {
+    background-color: #181818;
+    color: var(--border-color);
+}
+</style>
