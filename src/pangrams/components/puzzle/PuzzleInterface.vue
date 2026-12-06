@@ -46,13 +46,10 @@ const hint = computed(() =>
         .find((word) => !current_puzzle.value.found_words.includes(word))
         ?? ''
 )
+const is_hint_available = computed(() => (score.value >= total_score.value / 2) && !is_solved.value)
 const is_hint_enabled = ref(false)
 const show_hint_dialog = ref(false)
 function toggle_hint() {
-    if (is_solved.value) {
-        return
-    }
-
     if (is_hint_enabled.value) {
         is_hint_enabled.value = false
     } else {
@@ -287,14 +284,16 @@ function popup(...text: string[]): void {
 
 
 <template>
-    <GenericButton
-        id="hint-btn"
-        :class="{ 'hint': is_hint_enabled, 'disabled': is_solved }"
-        title="Hint"
-        @click="toggle_hint()"
-    >
-        <FontAwesomeIcon icon="fa-solid fa-lightbulb" />
-    </GenericButton>
+    <template v-if="is_hint_available">
+        <GenericButton
+            id="hint-btn"
+            :class="{ 'hint': is_hint_enabled }"
+            title="Hint"
+            @click="toggle_hint()"
+        >
+            <FontAwesomeIcon icon="fa-solid fa-lightbulb" />
+        </GenericButton>
+    </template>
 
     <template v-if="show_hint_dialog">
         <GenericDialog

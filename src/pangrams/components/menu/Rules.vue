@@ -72,8 +72,9 @@
     <p>As words are found, their letters are subtracted from the tile counts, so the current numbers shown are the remaining uses for each tile.</p>
 
     <h3>Hints</h3>
+    <p>Once you've earned at least half of the points for a puzzle, a hint button will appear in the top-left.</p>
     <p>
-        Click the hint button in the top-left to reveal the tiles used for one of the remaining words.
+        Click the hint button to reveal the tiles used for one of the remaining words.
         The tile counts will temporarily update to reveal the tiles for the word.
         Click the button again (or submit a word) to disable the hint.
     </p>
