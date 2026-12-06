@@ -392,11 +392,6 @@ function popup(...text: string[]): void {
     &.hint {
         color: var(--hint);
     }
-
-    &.disabled {
-        background-color: #181818;
-        color: var(--border-color);
-    }
 }
 
 #word-box {
