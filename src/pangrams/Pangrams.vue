@@ -302,7 +302,6 @@ function is_valid_scramble(word: string, letters: Set<string>): boolean {
     flex-flow: row nowrap;
     align-items: center;
     gap: var(--separator-gap-size);
-    cursor: pointer;
 }
 
 .separator {

@@ -56,6 +56,7 @@ const percent = computed(() => Math.floor(100 * props.score / props.score_total)
     align-items: center;
 
     top: 0;
+    cursor: pointer;
 }
 
 .full {
