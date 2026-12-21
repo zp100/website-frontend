@@ -26,7 +26,7 @@ const percent = computed(() => Math.floor(100 * props.score / props.score_total)
             </div>
 
             <div class="separator">
-               &bull;
+               &middot;
             </div>
 
             <div>

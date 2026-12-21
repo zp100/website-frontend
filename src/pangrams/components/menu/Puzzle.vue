@@ -89,7 +89,7 @@ function delete_puzzle(): void {
 
                 <template v-if="puzzle.hints_used > 0">
                     <div class="separator">
-                        &bull;
+                        &middot;
                     </div>
 
                     <div>

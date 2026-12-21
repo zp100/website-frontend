@@ -30,7 +30,7 @@ watch(() => props.messages.length, () => {
                     </div>
 
                     <div class="separator">
-                        &bull;
+                        &middot;
                     </div>
                 </template>
 

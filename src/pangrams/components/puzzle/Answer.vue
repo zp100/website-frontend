@@ -74,7 +74,7 @@ async function fetch_definition(): Promise<void> {
 
                         <template v-if="main_variant.pronunciation">
                             <div class="separator">
-                                &bull;
+                                &middot;
                             </div>
 
                             <div>
@@ -84,7 +84,7 @@ async function fetch_definition(): Promise<void> {
 
                         <template v-if="main_variant.id !== found_word">
                             <div class="separator">
-                                &bull;
+                                &middot;
                             </div>
 
                             <div>
