@@ -17,7 +17,7 @@ const props = defineProps<{
 }>()
 const puzzles = inject(puzzles_key)!
 const current_puzzle = computed(() => puzzles.my_puzzle_list.value[puzzles.current_puzzle_num.value]!)
-const is_solved = computed(() => current_puzzle.value.found_words.length === current_puzzle.value.answer_word_list.length)
+const is_almost_solved = computed(() => current_puzzle.value.found_words.length >= current_puzzle.value.answer_word_list.length - 1)
 
 const tiles = ref<Array<{ letter: string; count: number; is_locked: boolean }>>(
     current_puzzle.value.letters.map((letter) => ({
@@ -46,7 +46,7 @@ const hint = computed(() =>
         .find((word) => !current_puzzle.value.found_words.includes(word))
         ?? ''
 )
-const is_hint_available = computed(() => (score.value >= total_score.value / 2) && !is_solved.value)
+const is_hint_available = computed(() => (score.value >= total_score.value / 2) && !is_almost_solved.value)
 const is_hint_enabled = ref(false)
 const show_hint_dialog = ref(false)
 function toggle_hint() {

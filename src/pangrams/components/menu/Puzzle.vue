@@ -13,7 +13,7 @@ const emit = defineEmits<{
 }>()
 const puzzles = inject(puzzles_key)!
 const puzzle = computed(() => puzzles.my_puzzle_list.value[props.puzzle_num]!)
-const is_solved = computed(() => puzzle.value.found_words.length === puzzle.value.answer_word_list.length)
+const is_solved = computed(() => puzzle.value.found_words.length >= puzzle.value.answer_word_list.length)
 
 function play_or_view_puzzle(): void {
     puzzles.set_current_puzzle_num(props.puzzle_num)
