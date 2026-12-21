@@ -34,9 +34,6 @@ async function setup(): Promise<void> {
         word_list_response.value = JSON.parse(local_word_list_response)
         my_puzzle_list.value = JSON.parse(local_my_puzzle_list)
 
-        // Default to "Classic" for puzzles created before game modes were added.
-        my_puzzle_list.value.forEach((puzzle) => puzzle.game_mode ??= 'classic')
-
         if (my_puzzle_list.value.length >= 1) {
             return
         }
@@ -140,6 +137,7 @@ async function get_classic_puzzle(puzzle_list: string[][], word_count?: number):
                 key_letter: try_key_letter,
                 answer_word_list: try_answer_word_list,
                 found_words: [],
+                hints_used: 0,
             }
         }
     }
@@ -164,6 +162,7 @@ async function get_unlocked_puzzle(puzzle_list: string[][], word_count?: number)
                 letters: try_letters,
                 answer_word_list: try_answer_word_list,
                 found_words: [],
+                hints_used: 0,
             }
         }
     }
@@ -188,6 +187,7 @@ async function get_scramble_puzzle(puzzle_list: string[][], word_count?: number)
                 letters: try_letters,
                 answer_word_list: try_answer_word_list,
                 found_words: [],
+                hints_used: 0,
             }
         }
     }

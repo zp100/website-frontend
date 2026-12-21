@@ -5,6 +5,7 @@ export type Puzzle = {
     letters: string[]
     answer_word_list: string[]
     found_words: string[]
+    hints_used: number
 } & (
     {
         game_mode: 'classic'

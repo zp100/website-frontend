@@ -56,6 +56,15 @@ function toggle_hint() {
         show_hint_dialog.value = true
     }
 }
+function show_hint_from_dialog(): void {
+    show_hint_dialog.value = false
+    is_hint_enabled.value = true
+
+    const updated_puzzle = { ...current_puzzle.value }
+    updated_puzzle.hints_used++
+    const new_my_puzzle_list = puzzles.my_puzzle_list.value.toSpliced(puzzles.current_puzzle_num.value, 1, updated_puzzle)
+    puzzles.set_my_puzzle_list(new_my_puzzle_list)
+}
 
 const guess = ref<string>('')
 function key_handler(ev: KeyboardEvent): void {
@@ -299,7 +308,7 @@ function popup(...text: string[]): void {
         <GenericDialog
             :action_buttons="{ cancel: 'Cancel', affirmative: 'Show' }"
             @cancel="show_hint_dialog = false"
-            @affirmative="is_hint_enabled = true; show_hint_dialog = false"
+            @affirmative="show_hint_from_dialog()"
         >
             <p>Show the tiles used for one word?</p>
         </GenericDialog>

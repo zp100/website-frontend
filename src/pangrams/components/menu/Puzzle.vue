@@ -78,11 +78,23 @@ function delete_puzzle(): void {
         </div>
 
         <div class="info">
-            <div>
-                Words: {{ puzzle.found_words.length }}
+            <div class="stats-line">
+                <div>
+                    Words: {{ puzzle.found_words.length }}
 
-                <template v-if="is_solved">
-                    <FontAwesomeIcon icon="fa-solid fa-circle-check" class="full" />
+                    <template v-if="is_solved">
+                        <FontAwesomeIcon icon="fa-solid fa-circle-check" class="full" />
+                    </template>
+                </div>
+
+                <template v-if="puzzle.hints_used > 0">
+                    <div class="separator">
+                        &bull;
+                    </div>
+
+                    <div>
+                        <FontAwesomeIcon icon="fa-solid fa-lightbulb" />&times;{{ puzzle.hints_used }}
+                    </div>
                 </template>
             </div>
 
@@ -174,6 +186,13 @@ function delete_puzzle(): void {
     flex-flow: row nowrap;
     align-items: center;
     justify-content: space-between;
+
+    .stats-line {
+        display: flex;
+        flex-flow: row nowrap;
+        align-items: center;
+        gap: var(--separator-gap-size);
+    }
 
     .button-row {
         display: flex;
