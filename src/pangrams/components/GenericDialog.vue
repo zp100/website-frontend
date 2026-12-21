@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, useTemplateRef } from 'vue'
 import GenericButton from './GenericButton.vue'
 
 type Action = 'cancel' | 'negative' | 'affirmative'
@@ -12,32 +12,27 @@ const emit = defineEmits<{
     [K in Action]: []
 }>()
 
-let dialog_el: HTMLDialogElement
+const dialog_el = useTemplateRef('dialog')
 onMounted(() => {
-    const el = document.querySelector('dialog')
-    if (!el) {
-        throw new Error('Dialog not found!')
-    }
-    dialog_el = el
-
     register_key_handler()
-    dialog_el.showModal()
+    dialog_el.value?.showModal()
+    dialog_el.value?.scrollTo({ top: 0 })
 })
 
 function register_key_handler() {
-    dialog_el.addEventListener('keydown', (ev: KeyboardEvent) => {
+    dialog_el.value?.addEventListener('keydown', (ev: KeyboardEvent) => {
         if (ev.key === 'Escape') {
             ev.stopPropagation()
             ev.preventDefault()
 
-            dialog_el.close()
+            dialog_el.value?.close()
             emit('cancel')
         }
     })
 }
 
 function select_action(action: Action): void {
-    dialog_el.close()
+    dialog_el.value?.close()
 
     // Why is this necessary?
     if (action === 'cancel') {
@@ -53,7 +48,7 @@ function select_action(action: Action): void {
 
 
 <template>
-    <dialog class="dlg" :class="{ big: is_big }">
+    <dialog ref="dialog" class="dlg" :class="{ big: is_big }">
         <slot></slot>
 
         <div class="button-row">

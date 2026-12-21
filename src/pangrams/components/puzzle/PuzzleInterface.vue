@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { computed, inject, onMounted, onUnmounted, ref } from 'vue'
+import { computed, inject, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import { puzzles_key } from '../../util.ts'
 import GenericButton from '../GenericButton.vue'
 import GenericDialog from '../GenericDialog.vue'
@@ -30,11 +30,12 @@ const tiles = ref<Array<{ letter: string; count: number; is_locked: boolean }>>(
 const answer_words_sorted = computed(() => current_puzzle.value.answer_word_list.toSorted())
 const score = computed(() => current_puzzle.value.found_words.reduce((score, word) => score + get_score(word), 0))
 const total_score = computed(() => current_puzzle.value.answer_word_list.reduce((score, word) => score + get_score(word), 0))
+const found_words_el = useTemplateRef('found-words')
 onMounted(() => {
     window.addEventListener('keydown', key_handler)
     set_settings()
     set_tile_counts()
-    setTimeout(() => document.querySelector('#found-words')?.scrollTo({ top: 0 }), 0)
+    setTimeout(() => found_words_el.value?.scrollTo({ top: 0 }), 0)
 })
 onUnmounted(() => {
     window.removeEventListener('keydown', key_handler)
@@ -324,7 +325,7 @@ function popup(...text: string[]): void {
             :score_total="total_score"
         />
 
-        <div id="found-words">
+        <div ref="found-words" id="found-words">
             <template v-for="word in answer_words_sorted" :key="word">
                 <template v-if="current_puzzle.found_words.includes(word)">
                     <Answer
