@@ -442,7 +442,7 @@ function popup(...text: string[]): void {
     flex-flow: row nowrap;
     justify-content: center;
     align-items: center;
-    gap: 1px;
+    gap: 2px;
 }
 
 #cursor {
